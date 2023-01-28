@@ -3,8 +3,11 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse
 from django.http import HttpResponse, HttpResponseRedirect
 from .models import Game
-##
+####vc vode testing123
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.http.response import HttpResponsePermanentRedirect
+
+
 from django.views.generic import ListView
 from django.views.generic import CreateView
 from django.contrib.auth.models import User
@@ -21,127 +24,39 @@ import pandas as pd
 import tensorflow as tf
 import seaborn as sns
 import random
-
-
-
-
-class GameListView(ListView, LoginRequiredMixin):
-    model = Game
-    template_name = 'predict/home.html'
-    ordering = ['-date_posted']
-    paginate_by = 10
-    context_object_name = 'games'
-    context = 'games'
-
-    def get_context_data(self, **kwargs):
-        user = self.request.user
-        context = super(GameListView, self).get_context_data(**kwargs)
-        x = todaysGames(self)
-        context['today'] = x
-        context['correct'] = Profile.objects.filter(user=user).values('correct')[0]['correct']
-        context['numpred'] =  Profile.objects.filter(user=user).values('predictions')[0]['predictions']
-        if Profile.objects.filter(user=user).values('predictions')[0]['predictions'] >= 1:
-            context['pc'] = round(Profile.objects.filter(user=user).values('correct')[0]['correct']/Profile.objects.filter(user=user).values('predictions')[0]['predictions']*100,1)
-        else:
-
-            context['pc'] = 'Predict some Games'
-        context['gain'] =  Profile.objects.filter(user=user).values('gain')[0]['gain']
-        context['loss'] =  Profile.objects.filter(user=user).values('loss')[0]['loss']
-        context['lg'] = Profile.objects.filter(user=user).values('gain')[0]['gain'] - Profile.objects.filter(user=user).values('loss')[0]['loss']
-        #context['form'] = GameForm()
-        context['ordering']= ['-date_posted']
-        return context
-    def get_queryset(self, **kwargs):
-        user = self.request.user
-        return Game.objects.filter(author=user).order_by('-date_posted')
-
-    def form_valid(self, form):
-        print('-------------------')
-        form.instance.author = self.request.user
-        season = '2021'
-
-        path = 'csv/'+str(form.instance.pk)+'.csv'
-        labels = ['ast','blk','dreb','fg3_pct','fg3a','fg3m','fga','fgm','fta','ftm','oreb','pf','pts','reb','stl', 'turnover', 'min']
-        x = form.instance.gamedate
-        y = form.instance.home.upper()
-        z = form.instance.visitor.upper()
-        date=x
-        homeAbv=y
-        visitorAbv=z
-        found, gameid = futureGame(date, homeAbv,visitorAbv,path,season,labels)
-        if found:
-            form.instance.gameid = gameid
-        return super().form_valid(form)
-
-
-class TodaysGamesCreate(LoginRequiredMixin, CreateView):
-    model = Game
-    template_name = 'predict/new.html'
-    fields = ['gamedate']
-    csvid = random.randint(1,100000)
-    def form_valid(self, form, **kwargs):
-        form.instance.author = self.request.user
-        season = '2019'
-        form.instance.csvid = self.csvid
-        path = 'csv/'+str(self.request.user)+str(self.csvid)+'.csv'
-        print(path)
-        labels = ['ast','blk','dreb','fg3_pct','fg3a','fg3m','fga','fgm','fta','ftm','oreb','pf','pts','reb','stl', 'turnover', 'min']
-        x = form.instance.gamedate
-        #y = form.instance.home.upper()
-        #z = form.instance.visitor.upper()
-
-
-
-
-
-
-class GameCreateView(LoginRequiredMixin, CreateView):
-    model = Game
-    template_name = 'predict/new.html'
-    fields = ['home', 'visitor','gamedate','home_spread','visitor_spread']
-    csvid = random.randint(1,100000)
-    def form_valid(self, form, **kwargs):
-        form.instance.author = self.request.user
-        season = '2019'
-        form.instance.csvid = self.csvid
-        path = 'csv/'+str(self.request.user)+str(self.csvid)+'.csv'
-        print(path)
-        labels = ['ast','blk','dreb','fg3_pct','fg3a','fg3m','fga','fgm','fta','ftm','oreb','pf','pts','reb','stl', 'turnover', 'min']
-        x = form.instance.gamedate
-        y = form.instance.home.upper()
-        z = form.instance.visitor.upper()
-        date=x
-        homeAbv=y
-        visitorAbv=z
-        found, gameid, playerids = futureGame(date, homeAbv,visitorAbv,path,season,labels)
-        if found:
-
-            form.instance.p0 = playerids[0]
-            form.instance.p1 = playerids[1]
-            form.instance.p2 = playerids[2]
-            form.instance.p3 = playerids[3]
-            form.instance.p4 = playerids[4]
-            form.instance.p5 = playerids[5]
-
-            LABEL_COLUMN = 'winner'
-            LABELS = [0, 1]
-            l = labels
-            #p = predict(l, LABELS,LABEL_COLUMN,path)
-            #form.instance.prediction = float(p[0])
-            form.instance.gameid = gameid
-
-        return super().form_valid(form)
-
-    def get_context_data(self, **kwargs):
-        user = self.request.user
-        context = super(GameCreateView, self).get_context_data(**kwargs)
-        x = todaysGames(self)
-        context['today'] = x
-        context['csvid'] = self.csvid
-        print(self.csvid,'---------------------------')
-        return context
-
-
+#asdfasdf
+TEAMCOLORS = {
+    'ATL':'#E03A3E',
+    'BKN':'#000000',
+    'BOS':'#158248',
+    'CHA':'#1B6D87',
+    'CHI':'#CE1341',
+    'CLE':'#FAB81C',
+    'DAL':'#287DC5',
+    'DEN':'#FBC627',
+    'DET':'#DD1631',
+    'GSW':'#236BB6',
+    'HOU':'#CE1341',
+    'IND':'#FABB30',
+    'LAC':'#2F7ABC',
+    'LAL':'#552583',
+    'MEM':'#6189B9',
+    'MIA':'#980B2E',
+    'MIL':'#06471A',
+    'MIN':'#236192',
+    'NOP':'#E31837',
+    'NYK':'#236BB6',
+    'OKC':'#F05134',
+    'ORL':'#2677BD',
+    'PHI':'#236BB5',
+    'PHX':'#F9A01B',
+    'POR':'#C6122A',
+    'SAC':'#5A2D81',
+    'SAS':'#1c1c1c',
+    'TOR':'#CD1341',
+    'UTA':'#FAA403',
+    'WAS':'#CF142C',
+}
 
 def saveEdit(request,pk,change,**kwargs):
 
@@ -157,15 +72,19 @@ def saveEdit(request,pk,change,**kwargs):
     first=True
     data = ''
     header = ''
+
     for line in csv.readlines():
+        print(line)
         if first:
             header = line
             first = False
         else:
             data = line
+            break
+
     data = data.split(',')
     header= header.split(',')
-    print(data,'-------')
+    print(path,data,'-------')
 
     data.pop(0)
     header.pop(0)
@@ -206,13 +125,17 @@ def saveEdit(request,pk,change,**kwargs):
 
 
 
-## edit stats before predicton is made.
+##
 def editGame(request,pk,**kwargs):
     context = {}
     user = request.user
     g = Game.objects.filter(pk=pk)
     csvid = g.values('csvid')[0]['csvid']
+    gID = g.values('gameid')[0]['gameid']
+    print('gID:', gID)
 
+    if gID is None:
+        return redirect('home-predict')
     def get_labels():
         lol= []
         ll = ['ast','blk','dreb','fg3_pct','fg3a','fg3m','fga','fgm','fta','ftm','oreb','pf','pts','reb','stl', 'turnover', 'min']
@@ -254,6 +177,8 @@ def editGame(request,pk,**kwargs):
         found = False
         for x in obj:
 
+
+
             if int(x) == int(id):
                 found = True
                 print('found-------')
@@ -267,7 +192,7 @@ def editGame(request,pk,**kwargs):
             resp.append(full)
 
     c = 0
-    for oof in range(1,7):#re
+    for oof in range(1,7):
         n=17*oof-17
         temp = [str(oof)]
         for f in range(n,n+17):
@@ -276,9 +201,11 @@ def editGame(request,pk,**kwargs):
         players.update({ resp[c] : temp })
         c+=1
 
-
+    context['pk'] = pk
     context['stats']= players
     context['home']=g.values('home')[0]['home']
+    context['homecolor']=g.values('homecolor')[0]['homecolor']
+    context['visitorcolor']=g.values('visitorcolor')[0]['visitorcolor']
     context['visitor']=g.values('visitor')[0]['visitor']
     context['gamedate']=g.values('gamedate')[0]['gamedate']
     context['home_score']=g.values('home_score')[0]['home_score']
@@ -291,8 +218,6 @@ def editGame(request,pk,**kwargs):
     print(players)
 
     return render(request, 'predict/edit.html',context)
-
-##predict all of todays games
 def predictToday(request,**kwargs):
     #print(request)
 
@@ -301,7 +226,7 @@ def predictToday(request,**kwargs):
 
     print('predictToday------------------############-------------')
     return redirect('home-predict')
-#get score for pk game
+
 def getScore(request,pk,**kwargs):
     url = 'https://www.balldontlie.io/api/v1/games/'
     user= request.user
@@ -313,36 +238,49 @@ def getScore(request,pk,**kwargs):
     print('url====',url)
 
     v= r['visitor_team_score']
+    print(request.user,'-----------------')
+    p = Profile.objects.filter(user=request.user)
+    po = Profile.objects.get(user=request.user)
+    print(p.values('gain')[0]['gain'])
     if r['status'] == "Final":
         prediction = Game.objects.filter(pk=pk).values('prediction')[0]['prediction']
         finished = Game.objects.filter(pk=pk).values('finished')[0]['finished']
+
         if not finished: # add not back
             if prediction >= .5 and h >v:#win p home
-                asdf = float(Profile.objects.values('gain')[0]['gain']) + float(prediction) - float(.5)
-                Profile.objects.update(gain=asdf)
-                Profile.objects.update(correct=Profile.objects.values('correct')[0]['correct']+1)
+                asdf = float(p.values('gain')[0]['gain']) + float(prediction) - float(.5)
+                p.update(gain=asdf)
+                p.update(correct=p.values('correct')[0]['correct']+1)
                 Game.objects.filter(pk=pk).update(winner=1)
             if prediction < .5 and h < v:#win p visitor
-                asdf = float(Profile.objects.values('gain')[0]['gain']) + float(.5) -float(prediction)
-                Profile.objects.update(gain=asdf)
-                Profile.objects.update(correct=Profile.objects.values('correct')[0]['correct']+1)
+                asdf = float(p.values('gain')[0]['gain']) + float(.5) -float(prediction)
+                p.update(gain=asdf)
+                p.update(correct=p.values('correct')[0]['correct']+1)
                 Game.objects.filter(pk=pk).update(winner=0)
             if prediction < .5 and h > v:#loose p vis
-                asdf = float(Profile.objects.values('loss')[0]['loss']) + float(.5) - float(prediction)
-                Profile.objects.update(loss=asdf)
+                asdf = float(p.values('loss')[0]['loss']) + float(.5) - float(prediction)
+                p.update(loss=asdf)
                 Game.objects.filter(pk=pk).update(winner=1)
             if prediction >= .5 and h < v:#loose p home
                 print('asdf')
-                asdf = float(Profile.objects.values('loss')[0]['loss']) + float(prediction) - float(.5)
-                Profile.objects.update(loss=asdf)
+                asdf = float(p.values('loss')[0]['loss']) + float(prediction) - float(.5)
+                p.update(loss=asdf)
                 Game.objects.filter(pk=pk).update(winner=0)
             print(Game.objects.filter(pk=pk).values('winner')[0]['winner'])
-            Profile.objects.update(predictions=Profile.objects.values('predictions')[0]['predictions']+1)
+            p.update(predictions=p.values('predictions')[0]['predictions']+1)
+
+
+
+
         Game.objects.filter(pk=pk).update(finished=True)
+
     Game.objects.filter(pk=pk).update(home_score=h)
     Game.objects.filter(pk=pk).update(visitor_score=v)
+    #print(pagenum)
+    #x = redirect("home-predict")
+    #return HttpResponsePermanentRedirect("https://nbadata.cloud/predict/?page="+str(pagenum))
     return redirect('home-predict')
-#gets todays games via date
+
 def todaysGames(self):
     url = 'https://www.balldontlie.io/api/v1/games?dates[]='
     eastern = timezone('America/Los_Angeles')
@@ -361,17 +299,138 @@ def todaysGames(self):
         vfn = r['data'][game]['visitor_team']['full_name']
         vscore = str(r['data'][game]['visitor_team_score'])
         status = r['data'][game]['status']
-        if hscore != '0' or vscore != '0':
-            x = hfn+' '+hscore+' v '+vfn+' '+vscore+' : '+status
-        else:
-            x = hfn+' '+' v '+vfn+' '+' : '+status
-        games.append(x)
+
+        foo = {'habv':habv,'hfn':hfn,'hscore':hscore,'vabv':vabv,'vfn':vfn,'vscore':vscore,'status':status,'date':loc_dt.strftime(fmt)}
+        games.append(foo)
+    if len(games)==0:
+        games.append('No Games Today')
     return games
 
 
-#gets data for fute games 
-#uses saved player stats to speed things up 
-#else rate limit
+
+
+
+class GameListView(ListView, LoginRequiredMixin):
+    model = Game
+    template_name = 'predict/home.html'
+    ordering = ['-date_posted']
+    paginate_by = 4
+    context_object_name = 'games'
+    context = 'games'
+
+    def get_context_data(self, **kwargs):
+        user = self.request.user
+        context = super(GameListView, self).get_context_data(**kwargs)
+        x = todaysGames(self)
+        context['today'] = x
+        context['tc'] = TEAMCOLORS
+        context['correct'] = Profile.objects.filter(user=user).values('correct')[0]['correct']
+        context['numpred'] =  Profile.objects.filter(user=user).values('predictions')[0]['predictions']
+        if Profile.objects.filter(user=user).values('predictions')[0]['predictions'] >= 1:
+            context['pc'] = round(Profile.objects.filter(user=user).values('correct')[0]['correct']/Profile.objects.filter(user=user).values('predictions')[0]['predictions']*100,1)
+        else:
+
+            context['pc'] = '0'
+        context['gain'] =  Profile.objects.filter(user=user).values('gain')[0]['gain']
+        context['loss'] =  Profile.objects.filter(user=user).values('loss')[0]['loss']
+        context['lg'] = Profile.objects.filter(user=user).values('gain')[0]['gain'] - Profile.objects.filter(user=user).values('loss')[0]['loss']
+        #context['form'] = GameForm()
+        context['ordering']= ['-date_posted']
+        return context
+    def get_queryset(self, **kwargs):
+        user = self.request.user
+        return Game.objects.filter(author=user).order_by('-date_posted')
+
+    def form_valid(self, form):
+        print('-------------------')
+        form.instance.author = self.request.user
+        season = '2022'
+
+        path = 'csv/'+str(form.instance.pk)+'.csv'
+        labels = ['ast','blk','dreb','fg3_pct','fg3a','fg3m','fga','fgm','fta','ftm','oreb','pf','pts','reb','stl', 'turnover', 'min']
+        x = form.instance.gamedate
+        y = form.instance.home.upper()
+        z = form.instance.visitor.upper()
+        date=x
+        homeAbv=y
+        visitorAbv=z
+        found, gameid = futureGame(date, homeAbv,visitorAbv,path,season,labels)
+        if found:
+            form.instance.gameid = gameid
+        else:
+            form.instance.gameid = 'error'
+        return super().form_valid(form)
+
+
+
+
+
+def quickcreate(request,home,visitor,date):
+    csvid = random.randint(1,100000)
+    season = '2022'
+    labels = ['ast','blk','dreb','fg3_pct','fg3a','fg3m','fga','fgm','fta','ftm','oreb','pf','pts','reb','stl', 'turnover', 'min']
+    path = 'csv/'+str(request.user)+str(csvid)+'.csv'
+
+    found, gameid, playerids = futureGame(date, home,visitor,path,season,labels)
+
+    obj = Game.objects.create(author=request.user,home=home,visitor=visitor,gamedate=date,homecolor=TEAMCOLORS[home],visitorcolor=TEAMCOLORS[visitor],csvid=csvid,
+        p0 = playerids[0], p1 = playerids[1], p2 = playerids[2], p3 = playerids[3], p4 = playerids[4], p5 = playerids[5],gameid=gameid)
+
+    return redirect('edit-predict',obj.pk)
+
+
+class GameCreateView(LoginRequiredMixin, CreateView):
+    model = Game
+    template_name = 'predict/new.html'
+    csvid = random.randint(1,10000000)
+    fields = ['home', 'visitor','gamedate']
+    
+    def form_valid(self, form, **kwargs):
+        csvid = random.randint(1,100000)
+        form.instance.author = self.request.user
+        season = '2022'
+        form.instance.csvid = csvid#############fix here
+        print(str(csvid),"csvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv")
+        path = 'csv/'+str(self.request.user)+str(csvid)+'.csv'
+        print(path)
+        labels = ['ast','blk','dreb','fg3_pct','fg3a','fg3m','fga','fgm','fta','ftm','oreb','pf','pts','reb','stl', 'turnover', 'min']
+        x = form.instance.gamedate
+        y = form.instance.home.upper()
+        z = form.instance.visitor.upper()
+        date=x
+        homeAbv=y
+        visitorAbv=z
+        form.instance.homecolor = TEAMCOLORS[y]
+        form.instance.visitorcolor = TEAMCOLORS[z]
+
+        found, gameid, playerids = futureGame(date, homeAbv,visitorAbv,path,season,labels)
+        if found:
+
+            form.instance.p0 = playerids[0]
+            form.instance.p1 = playerids[1]
+            form.instance.p2 = playerids[2]
+            form.instance.p3 = playerids[3]
+            form.instance.p4 = playerids[4]
+            form.instance.p5 = playerids[5]
+
+            LABEL_COLUMN = 'winner'
+            LABELS = [0, 1]
+            l = labels
+            #p = predict(l, LABELS,LABEL_COLUMN,path)
+            #form.instance.prediction = float(p[0])
+            form.instance.gameid = gameid
+
+        return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        user = self.request.user
+        context = super(GameCreateView, self).get_context_data(**kwargs)
+        x = todaysGames(self)
+        context['today'] = x
+        #context['csvid'] = self.csvid
+        #print(self.csvid,'---------------------------')
+        return context
+
 
 def futureGame(date,homeAbv,visitorAbv,path, season,labels):
     print(season)
@@ -385,6 +444,7 @@ def futureGame(date,homeAbv,visitorAbv,path, season,labels):
     for game in range(len(response['data'])):
         ha = response['data'][game]['home_team']['abbreviation']
         va = response['data'][game]['visitor_team']['abbreviation']
+        
         if ha==homeAbv and va==visitorAbv:
             print('found---------------')
             found = True
@@ -392,7 +452,7 @@ def futureGame(date,homeAbv,visitorAbv,path, season,labels):
             data = nextGame(gameid)
             data.update({'home_team_id':response['data'][game]['home_team']['id']})
             data.update({'visitor_team_id':response['data'][game]['visitor_team']['id']})
-            playerIdByTeamID = load_obj('2019PlayerIdByTeamID')
+            playerIdByTeamID = load_obj('2022PlayerIdByTeamID')
             for player in playerIdByTeamID[str(data['home_team_id'])]:
                 data['home_team_players'].update({ player : nOsTAtsYET})
             for player in playerIdByTeamID[str(data['visitor_team_id'])]:
@@ -409,18 +469,18 @@ def futureGame(date,homeAbv,visitorAbv,path, season,labels):
     return found, gameid,playerids
 
 #------------------------------------------------------------------------#
-#sorts players to best 3
 def sortByPlayTime(data):
     derp = ['home', 'visitor']
     for foo in derp:
-        for i in range(3):##only best 3 left
+        for i in range(3):
             maxMin = 0
             id = ''
             for player in data[foo+'_team_players']:
                 old = maxMin
-                maxMin = max(maxMin, int(data[foo+'_team_players'][player]['min']))
-                if maxMin > old:#this line messed me up i had >= and could figure out why it wasnt working finally got it.
-                    id = player
+                if 'min' in data[foo+'_team_players'][player]:
+                    maxMin = max(maxMin, int(data[foo+'_team_players'][player]['min']))
+                    if maxMin > old:#this line messed me up i had >= and could figure out why it wasnt working finally got it.
+                        id = player
             try:
                 data[foo+'_good_players'].update({id : data[foo+'_team_players'][id]})
                 data[foo+'_team_players'].pop(int(id), None)
@@ -428,14 +488,15 @@ def sortByPlayTime(data):
                 print('key error')
     return data
 #------------------------------------------------------------------------#
-#converts time to
 def minuteConversion(data):
     #chop seconds off...
+    print(data)
     derp = ['home', 'visitor']
     for foo in derp:#iter home visitor
         for player in data[foo+'_team_players']:#iter players
             min = ''
-            if data[foo+'_team_players'][player] != '':#takes care of non values
+            if data[foo+'_team_players'][player] != '' and data[foo+'_team_players'][player]:#takes care of non values
+                print(data[foo+'_team_players'][player])
                 time = data[foo+'_team_players'][player]['min']
                 if str(type(time)) == "<class 'str'>":
                     for char in time:#iter charecters in time
@@ -450,19 +511,19 @@ def minuteConversion(data):
 #gets season average stats by player ids.....
 def getPlayerAvg(data,season,**kwargs):
     url = 'https://www.balldontlie.io/api/v1/season_averages?season='
-    url += season+'&player_ids[]='
+    url += season +'&player_ids[]='
     teams = ['home', 'visitor']
     playerStats = load_obj(season+'playerStats')
     print('loaded # player stats: ', len(playerStats))
     for team in teams:
         badPlayer = False
-        badPlayerid = 0#\
+        badPlayerid = 0#gosh i hope there is only ever 1 of these on each team else smh nooo
         for playerid in data[team+'_team_players']:
             foundSaved = False
             #check if player has been saved
             for splayerid in playerStats:
                 if playerid == splayerid:
-                        data[team+'_team_players'].update({playerid : {}})#here it is again
+                        data[team+'_team_players'].update({playerid : {}})#here it is again#soo anoying
                         for statName in playerStats[playerid]:
                             data[team+'_team_players'][playerid].update({statName :playerStats[playerid][statName]})
                         print('found saved -----------####-------------id: ', playerid)
@@ -472,10 +533,9 @@ def getPlayerAvg(data,season,**kwargs):
             if not foundSaved:
                 uurl = url+str(playerid)
                 response = req(uurl)
-
                 data[team+'_team_players'].update({playerid : {}})
                 print(len(response['data']))
-                if len(response['data']) != 0:#this is sad it means a player didnt play a single game all season :(
+                if len(response['data']) != 0:#
                     for statName in response['data'][0]:
                         data[team+'_team_players'][playerid].update({ statName: response['data'][0][statName]})
                     playerStats.update({playerid : {}})
@@ -533,7 +593,7 @@ def writeCSV(data, path, labels):
         csv.write(line+'\n')
 
         #else:
-            #print('+++++##########RED ALERT SUMTHING WENT WRONG AND MADE IT PAST ALL CHECKS')
+            #print('+++++##########RED ALERT SUMTHING WENT WRONG AND MADE IT PAST ALL CHECKS FFS')
     else:
         print('gameid: -------------',data['gameid'],len(data['home_team_players']))
         print('gameid: -------------',data['gameid'],len(data['visitor_team_players']))
@@ -551,7 +611,6 @@ def writeCSVHeader(labels, path):
     csv.close()
     return header
 #------------------------------------------------------------------------#
-#handles api requests
 def req(url):
     proxy = load_obj('proxy')
     dict = {}
@@ -571,10 +630,10 @@ def save_obj(obj, name):
 def load_obj(name):
     with open('obj/' + name + '.pkl', 'rb') as f:
         return pickle.load(f)
-#------------------------------------------------------------------------#TensorFlow Time
-##predict game
+#------------------------------------------------------------------------#TensorFlow Time lets get it####################
+
 def predict(l, LABELS,LABEL_COLUMN, path):
-    def sss(l):##creating header
+    def sss(l):
         s = ''
         derp = ['home_', 'visitor_']
         for foo in derp:
@@ -615,7 +674,6 @@ def predict(l, LABELS,LABEL_COLUMN, path):
           **kwargs)
         return dataset
 #------------------------------------------------------------------------#
-#pack numeric features
     class PackNumericFeatures(object):
       def __init__(self, names):
         self.names = names
@@ -626,12 +684,10 @@ def predict(l, LABELS,LABEL_COLUMN, path):
         features['numeric'] = numeric_features
         return features, labels
 #------------------------------------------------------------------------#
-#standerdize
     def normalize_numeric_data(data, mean, std):
         # Center the data
         return (data-mean)/std
 #------------------------------------------------------------------------#
-#prepare dataset
     def prep(file_path, fdsa, s,epochs):
         dataset = get_dataset(file_path, select_columns=create_columns(fdsa), column_defaults = defaults(fdsa),epochs=epochs)
         NUMERIC_FEATURES = create_columns(s)
@@ -648,25 +704,25 @@ def predict(l, LABELS,LABEL_COLUMN, path):
 
         return preprocessing_layer, packed_dataset
 #------------------------------------------------------------------------#
+
     preprocessing_layer, test_dataset = prep('ffasdf.csv', fdsa, s,epochs =1)
-    #define model
     model = tf.keras.Sequential([
         preprocessing_layer,
         tf.keras.layers.Dense(300, activation='relu'),
         tf.keras.layers.Dense(300, activation='relu'),
+
         #tf.keras.layers.Dense(1000, activation='relu'),
         #tf.keras.layers.Dense(500, activation='relu'),
         tf.keras.layers.Dense(1,activation='sigmoid'),
     ])
-    #compile model
     model.compile(
         loss='binary_crossentropy',
         optimizer='adamax',
         metrics=['accuracy'])
-    #load weights
+
     model.load_weights('./checkpoints/my_checkpoint')
-    #get data set
     preprocessing_layer, test_dataset = prep(path, fdsa, s,epochs = 1)
-    #make predicton
     predictions = model.predict(test_dataset,steps=1)
+
+
     return predictions[0]
