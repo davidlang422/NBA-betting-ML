@@ -15,15 +15,11 @@
 - Review last game performance
 - Generate game score predictions
 
-https://github.com/user-attachments/assets/a481faa3-9859-4a18-bbce-7d8ddfcbd7dd
-
 ### Model Training
 - Configure layers, neurons, batch size
 - Set activation functions and optimizers 
 - Enable early stopping and regularization
 - Monitor training via Tensorboard
-
-https://github.com/user-attachments/assets/dfbc7233-5fd7-4198-98d6-8e3f18d51347
 
 
 ### Performance Tracking
@@ -64,7 +60,7 @@ h : home, v : visitor, w : win, l : loss
 To begin, you need to clone the repository to your local machine. Open your terminal and run the following command:
 
 ```bash
-git clone https://github.com/nealmick/Sports-Betting-ML-Tools-NBA
+git clone https://github.com/davidlang422/NBA-betting-ML
 ```
 
 ---
@@ -99,12 +95,3 @@ Allow the server to start, 1-3 minutes, then navigate to the login url and use d
 
 http://localhost:8000/login/
 
----
-
-## Contributing
-
-Open issues and pull requests welcome at [GitHub repository](https://github.com/nealmick/Sports-Betting-ML-Tools-NBA)
-
-
-## Author/contact:
-[Neal Mick](https://nealmick.com)  
